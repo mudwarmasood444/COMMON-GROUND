@@ -1,0 +1,11 @@
+# COMMONGROUND — Copyright (c) 2026 Shaik Mudwar Masood.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: commonground
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes:
+  pgdata:

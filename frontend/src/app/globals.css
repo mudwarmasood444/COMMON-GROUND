@@ -1,0 +1,204 @@
+/* © 2026 Shaik Mudwar Masood — COMMONGROUND */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═════════ Design tokens (RGB channels so Tailwind opacity modifiers work) ═════════
+   Dark and light are designed separately — light is NOT an inversion of dark. */
+:root,
+:root[data-theme="dark"],
+.theme-dark-scope {
+  color-scheme: dark;
+  --c-bg: 8 11 18;            /* #080B12 */
+  --c-bg2: 13 18 32;          /* #0D1220 */
+  --c-sidebar: 11 16 27;      /* #0B101B */
+  --c-card: 17 24 39;         /* #111827 */
+  --c-elevated: 23 32 51;     /* #172033 */
+  --c-fg: 255 255 255;        /* tint base for translucent layers (bg-fg/10) */
+  --c-ink-1: 244 247 255;     /* #F4F7FF */
+  --c-ink-2: 161 170 189;     /* #A1AABD */
+  --c-ink-3: 122 134 155;     /* #7A869B — spec #737F95 lightened slightly: 4.4:1 on cards failed AA */
+  --c-primary: 65 105 255;    /* #4169FF electric blue */
+  --c-primary-glow: 71 125 255; /* #477DFF secondary blue */
+  --c-violet: 137 91 255;     /* #895BFF */
+  --c-secondary: 72 217 245;  /* #48D9F5 cyan (links, active, focus) */
+  --c-accent: 34 197 94;      /* #22C55E success */
+  --c-warn: 245 158 11;       /* #F59E0B */
+  --c-danger: 239 68 68;      /* #EF4444 */
+  --warn-text: 252 211 77;    /* readable amber on dark */
+  --danger-text: 252 165 165;
+  --glass-bg: rgba(255, 255, 255, 0.045);
+  --glass-bg-strong: rgba(17, 24, 39, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --shadow-float: 0 24px 60px -24px rgba(0, 0, 0, 0.65);
+  --shadow-glow: 0 0 36px -10px rgb(65 105 255 / 0.6);
+  --shadow-glow-cyan: 0 0 36px -10px rgb(72 217 245 / 0.5);
+  --shadow-glow-emerald: 0 0 36px -10px rgb(34 197 94 / 0.5);
+  --mesh-opacity: 0.28;
+  --map-filter: invert(0.92) hue-rotate(185deg) saturate(0.6) brightness(0.9);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --c-bg: 245 247 252;        /* #F5F7FC */
+  --c-bg2: 235 239 248;       /* #EBEFF8 */
+  --c-sidebar: 255 255 255;
+  --c-card: 255 255 255;
+  --c-elevated: 241 244 251;
+  --c-fg: 15 23 42;           /* slate tint */
+  --c-ink-1: 15 23 42;        /* #0F172A */
+  --c-ink-2: 51 65 85;        /* #334155 */
+  --c-ink-3: 85 98 120;       /* #556278 — 5.9:1 on bg */
+  --c-primary: 52 84 224;     /* #3454E0 */
+  --c-primary-glow: 47 100 235;
+  --c-violet: 109 63 224;     /* #6D3FE0 */
+  --c-secondary: 8 120 150;   /* #087896 — readable cyan on light */
+  --c-accent: 21 128 61;      /* #15803D */
+  --c-warn: 180 83 9;         /* #B45309 */
+  --c-danger: 185 28 28;      /* #B91C1C */
+  --warn-text: 146 64 14;
+  --danger-text: 185 28 28;
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(15, 23, 42, 0.1);
+  --shadow-float: 0 16px 40px -20px rgba(30, 41, 90, 0.28);
+  --shadow-glow: 0 10px 30px -12px rgb(52 84 224 / 0.35);
+  --shadow-glow-cyan: 0 10px 30px -12px rgb(8 120 150 / 0.3);
+  --shadow-glow-emerald: 0 10px 30px -12px rgb(21 128 61 / 0.3);
+  --mesh-opacity: 0.16;
+  --map-filter: none;
+}
+
+/* LOLA overlay stays dark in BOTH themes. `.theme-dark-scope` is in the dark selector list above, so it re-declares EVERY token
+   (bg, bg2, sidebar, card, elevated, fg, ink-1/2/3, primary, primary-glow, violet, secondary, accent, warn, danger, glass-*, shadows,
+   mesh, map-filter). A custom property set on a descendant beats the value inherited from <html data-theme="light">, so the rest of
+   the app is untouched. Only the text colour needs setting explicitly, because `color` is inherited as a computed value. */
+.theme-dark-scope { color: rgb(var(--c-ink-1)); }
+
+html { background: rgb(var(--c-bg)); scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* Anchor targets never hide under the sticky top bar */
+[id] { scroll-margin-top: 5rem; }
+body {
+  background: rgb(var(--c-bg));
+  color: rgb(var(--c-ink-1));
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip; /* no accidental sideways scroll; `clip` (unlike hidden) does not create a scroll container or break sticky */
+}
+h1, h2, h3, h4 { font-family: var(--font-manrope), var(--font-inter), system-ui, sans-serif; letter-spacing: -0.015em; }
+
+::selection { background: rgb(var(--c-primary) / 0.4); }
+
+/* Smooth theme switch: only enabled for the instant of a toggle, so it never costs anything otherwise. */
+html.theme-switching, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease !important;
+}
+
+@layer components {
+  /* Blur is the most expensive paint effect while scrolling. Small blur radius, and big/nested surfaces use .glass-flat (no blur). */
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--glass-border);
+  }
+  .glass-strong {
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+  }
+  /* Card surface: translucent layer + hairline border + top highlight, NO backdrop-filter (cheap, safe to nest and to repeat in lists). */
+  .glass-flat {
+    background: linear-gradient(180deg, rgb(var(--c-fg) / 0.06), rgb(var(--c-fg) / 0.03));
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 rgb(var(--c-fg) / 0.06);
+  }
+  :root[data-theme="light"] .glass-flat { background: rgb(var(--c-card) / 0.92); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1px 2px rgb(15 23 42 / 0.05); }
+  /* Long lists: the browser skips layout/paint of off-screen items. */
+  .content-auto { content-visibility: auto; contain-intrinsic-size: auto 140px; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-secondary; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .text-gradient {
+    background: linear-gradient(135deg, rgb(var(--c-primary-glow)), rgb(var(--c-secondary)), rgb(var(--c-violet)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .focus-ring { @apply outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-bg; }
+  .skeleton { position: relative; overflow: hidden; background: rgb(var(--c-fg) / 0.07); border-radius: 12px; }
+  .skeleton::after {
+    content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(var(--c-fg) / 0.08), transparent);
+    animation: shimmer 1.6s infinite;
+  }
+  /* Form control used by plain inputs/textareas/selects across the app */
+  .field {
+    @apply focus-ring w-full rounded-2xl border border-fg/15 bg-fg/5 px-4 py-3 text-base text-ink-1 placeholder:text-ink-3 focus:border-secondary md:text-sm;
+  }
+}
+
+/* Leaflet: dark treatment only in dark theme (tiles filtered), clean light map otherwise */
+.leaflet-container { background: rgb(var(--c-bg2)); font-family: inherit; border-radius: 24px; }
+.leaflet-control-zoom a { background: var(--glass-bg-strong) !important; color: rgb(var(--c-ink-1)) !important; border-color: var(--glass-border) !important; }
+.leaflet-tile-pane { filter: var(--map-filter); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: rgb(var(--c-card)); color: rgb(var(--c-ink-1)); }
+
+/* Hero network scene: pure CSS so it costs no JS and stops for reduced motion. */
+@keyframes cg-pulse { 0%,100% { opacity: 0.35; transform: scale(1); } 50% { opacity: 0.95; transform: scale(1.35); } }
+@keyframes cg-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes cg-travel { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -24; } }
+.cg-node-halo { transform-box: fill-box; transform-origin: center; animation: cg-pulse 4s ease-in-out infinite; }
+.cg-link { stroke-dasharray: 100; animation: cg-draw 1.6s ease-out both; }
+.cg-flow { stroke-dasharray: 2 10; animation: cg-travel 2.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .cg-node-halo, .cg-flow { animation: none !important; } .cg-link { animation: none !important; stroke-dasharray: none; } }
+
+/* Route enter animation (CSS only — cannot leave a page invisible) */
+@keyframes page-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.page-enter { animation: page-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ───────── LOLA AI — futuristic assistant theme ───────── */
+.lola-card {
+  background: linear-gradient(160deg, rgba(22,28,84,0.78), rgba(8,10,36,0.82) 55%, rgba(30,14,70,0.78));
+  backdrop-filter: blur(30px) saturate(140%);
+  -webkit-backdrop-filter: blur(30px) saturate(140%);
+  border: 1px solid rgba(124,140,255,0.38);
+  box-shadow: 0 0 0 1px rgba(168,85,247,0.18) inset, 0 0 60px -10px rgba(47,107,255,0.55), 0 30px 80px -20px rgba(0,0,0,0.8);
+}
+.lola-bubble-ai { background: linear-gradient(160deg, rgba(48,52,140,0.62), rgba(30,28,96,0.62)); border: 1px solid rgba(140,150,255,0.22); }
+.lola-bubble-user { background: linear-gradient(135deg, #2f6bff, #5b4bff); box-shadow: 0 6px 24px -8px rgba(47,107,255,0.8); }
+.lola-text-grad { background: linear-gradient(90deg,#fff,#a5b4fc 60%,#22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.lola-orb { --lvl: 0; transition: transform 90ms linear; will-change: transform; }
+.lola-orb-core {
+  box-shadow:
+    0 0 calc(28px + var(--lvl) * 70px) rgba(47,107,255, calc(0.45 + var(--lvl) * 0.5)),
+    0 0 calc(60px + var(--lvl) * 90px) rgba(168,85,247, calc(0.25 + var(--lvl) * 0.4)),
+    inset 0 0 30px rgba(47,107,255,0.45);
+}
+.lola-spin { animation: lola-spin 6s linear infinite; }
+.lola-spin-rev { animation: lola-spin 10s linear infinite reverse; }
+.lola-ring { animation: lola-ring 2.4s ease-out infinite; }
+.lola-float { animation: lola-float 5s ease-in-out infinite; }
+.lola-blink { animation: lola-blink 4.5s infinite; transform-box: fill-box; transform-origin: center; }
+.lola-talk { animation: lola-talk 0.28s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.lola-dot { animation: lola-dot 1.2s ease-in-out infinite; }
+@keyframes lola-spin { to { transform: rotate(360deg); } }
+@keyframes lola-ring { 0% { transform: scale(0.85); opacity: 0.7; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes lola-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes lola-blink { 0%,94%,100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes lola-talk { from { transform: scaleY(0.6); } to { transform: scaleY(1.5); } }
+@keyframes lola-dot { 0%,80%,100% { transform: translateY(0); opacity: 0.4; } 40% { transform: translateY(-5px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .lola-spin, .lola-spin-rev, .lola-ring, .lola-float, .lola-blink, .lola-talk, .lola-dot { animation: none !important; }
+}
