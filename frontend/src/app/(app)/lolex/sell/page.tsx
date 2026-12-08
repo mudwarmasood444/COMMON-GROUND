@@ -1,6 +1,6 @@
 /** © 2026 Shaik Mudwar Masood — COMMONGROUND — Create / edit a LOLEX listing (edit via ?edit=ID) */
 "use client";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ImagePlus, X } from "lucide-react";
@@ -188,7 +188,7 @@ function SellForm({ editId }: { editId: number | null }) {
     if (existing.data.status === "removed") return <StateCard tone="error" title="This listing was removed by a moderator">It can’t be edited.</StateCard>;
   }
 
-  const fields = useMemo(() => EXTRA_FIELDS[f.category], [f.category]);
+  const fields = EXTRA_FIELDS[f.category];
 
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-3xl space-y-6" noValidate>

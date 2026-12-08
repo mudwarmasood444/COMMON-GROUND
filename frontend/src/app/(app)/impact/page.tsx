@@ -5,7 +5,6 @@ import { useInView, useReducedMotion } from "framer-motion";
 import { Clock, HeartHandshake, Sparkles } from "lucide-react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { AreaChart } from "@/components/ui/area-chart";
-import { PageHeader } from "@/components/ui/page-header";
 import { monthlyGrowth, successStories } from "@/lib/mock-data";
 import { DemoBadge, DemoNotice } from "@/components/ui/demo-badge";
 import { useAuth, useIsDemo } from "@/stores/auth-store";

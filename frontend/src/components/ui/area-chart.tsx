@@ -38,8 +38,8 @@ export function AreaChart({
         <line key={t} x1="0" x2={W} y1={height * t} y2={height * t} style={{ stroke: "rgb(var(--c-fg) / 0.08)" }} strokeWidth="1" vectorEffect="non-scaling-stroke" />
       ))}
       <motion.path d={g.area} fill={`url(#${id})`} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} />
-      <motion.path d={g.line} fill="none" style={{ stroke: color }} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
-        initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.1, ease: "easeInOut" }} />
+      <motion.path d={g.line} fill="none" style={{ stroke: color }} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" pathLength={1} strokeDasharray="1"
+        initial={reduce ? false : { strokeDashoffset: 1 }} animate={{ strokeDashoffset: 0 }} transition={{ duration: 1.1, ease: "easeInOut" }} />
       {last && <circle cx={last.x} cy={last.y} r="3.5" style={{ fill: color }} vectorEffect="non-scaling-stroke" />}
     </svg>
   );
